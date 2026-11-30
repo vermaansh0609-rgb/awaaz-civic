@@ -9,6 +9,7 @@ Awaaz Civic is a voice-first web form prototype for users in India who face fric
 * **Institute:** Institute of Engineering and Management
 * **State:** West Bengal
 * **Repository:** https://github.com/vermaansh0609-rgb/awaaz-civic
+* **Live Demo:** https://awaazcivic.vercel.app/
 
 ## Supported Real-Life Forms (6)
 
