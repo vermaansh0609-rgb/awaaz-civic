@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Awaaz Civic — Voice Form Assistant</title>
+  <title>Awaaz Civic — Voice-First Civic &amp; Scheme Form Assistant</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -100,9 +100,17 @@
     .field-grid { display: grid; gap: 12px; margin-top: 10px; }
     .field-row label { font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
     .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .presets button { font-size: 0.82rem; padding: 6px 10px; }
+    .presets button { font-size: 0.8rem; padding: 6px 10px; }
+    footer {
+      max-width: 1120px;
+      margin: 0 auto 28px;
+      padding: 0 16px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
     @media print {
-      header, .left-panel, .no-print { display: none !important; }
+      header, .left-panel, .no-print, footer { display: none !important; }
       .container { display: block; margin: 0; padding: 0; }
       .panel { border: none; padding: 0; }
     }
@@ -112,7 +120,7 @@
   <header>
     <div>
       <h1>Awaaz Civic</h1>
-      <p>Voice-first form assistant for Indian schemes, banking & grievances</p>
+      <p>Voice-first assistant for 6 everyday Indian government, banking &amp; civic forms</p>
     </div>
     <div class="no-print">
       <button type="button" onclick="window.print()">Download / Print PDF</button>
@@ -123,11 +131,14 @@
     <section class="panel left-panel">
       <h2>1. Speak or Dictate (Hinglish / Hindi / English)</h2>
 
-      <label for="formType">Select Form Type</label>
+      <label for="formType">Select Form Type (6 Real-Life Forms)</label>
       <select id="formType" onchange="renderFormFields()">
-        <option value="pm_kisan">PM-KISAN Installment Status & Grievance</option>
-        <option value="bank_kyc">Bank Account KYC / Name & Address Update</option>
-        <option value="consumer">Consumer Grievance / Service Complaint</option>
+        <option value="pm_kisan">1. PM-KISAN Installment &amp; Beneficiary Request</option>
+        <option value="bank_kyc">2. Bank Account KYC / Address &amp; Details Update</option>
+        <option value="consumer">3. Consumer Service / Utility Grievance</option>
+        <option value="ration_pds">4. Ration Card / PDS Household &amp; Address Update</option>
+        <option value="ayushman">5. Ayushman Bharat / Health Card Assistance Request</option>
+        <option value="municipal">6. Municipal Civic Issue / Streetlight &amp; Water Complaint</option>
       </select>
 
       <div class="btn-row">
@@ -137,14 +148,18 @@
       </div>
 
       <div class="presets">
-        <button type="button" onclick="loadSample('pm')">Sample: PM-KISAN</button>
-        <button type="button" onclick="loadSample('kyc')">Sample: Bank KYC</button>
+        <button type="button" onclick="loadSample('pm_kisan')">Sample: PM-KISAN</button>
+        <button type="button" onclick="loadSample('bank_kyc')">Sample: Bank KYC</button>
+        <button type="button" onclick="loadSample('consumer')">Sample: Consumer</button>
+        <button type="button" onclick="loadSample('ration_pds')">Sample: Ration Card</button>
+        <button type="button" onclick="loadSample('ayushman')">Sample: Ayushman</button>
+        <button type="button" onclick="loadSample('municipal')">Sample: Municipal</button>
         <button type="button" onclick="loadSample('noisy')">Sample: Partial / Unclear</button>
       </div>
 
       <div style="margin-top: 14px;">
-        <label for="spokenText">Spoken Transcript (or paste via Wispr Flow)</label>
-        <textarea id="spokenText" placeholder="Bol kar batayein... e.g. Mera naam Suresh Yadav hai, gaon Rampur, zila Varanasi, account number 30941285, pichle do mahine se kist nahi aayi."></textarea>
+        <label for="spokenText">Spoken Transcript (or dictate via Wispr Flow)</label>
+        <textarea id="spokenText" placeholder="Bol kar batayein... e.g. Mera naam Ramesh Mondal hai, gaon Barasat, zila North 24 Parganas, account number 30941285, pichle do mahine se kist nahi aayi."></textarea>
       </div>
 
       <div class="btn-row">
@@ -152,7 +167,7 @@
       </div>
 
       <div id="feedbackBox" class="status-box status-ok">
-        Ready. Tap "Start Voice Input", dictate with Wispr Flow, or click a sample to test.
+        Ready. Tap "Start Voice Input", dictate with Wispr Flow, or pick any sample to test.
       </div>
     </section>
 
@@ -163,41 +178,88 @@
     </section>
   </main>
 
+  <footer>
+    Built by ANSH VERMA (3rd Year, 5th Semester, Institute of Engineering and Management, West Bengal)
+  </footer>
+
   <script>
     const FORM_SCHEMAS = {
       pm_kisan: {
-        title: "PM-KISAN Beneficiary & Installment Request",
+        title: "PM-KISAN Installment & Beneficiary Request Form",
         fields: [
-          { key: "fullName", label: "Applicant Full Name" },
-          { key: "village", label: "Village / Town" },
-          { key: "district", label: "District" },
-          { key: "accountNo", label: "Bank Account / Reference Number" },
-          { key: "issueSummary", label: "Request / Issue Summary" }
+          { key: "fullName", label: "Farmer / Applicant Full Name" },
+          { key: "village", label: "Village / Block" },
+          { key: "district", label: "District & State" },
+          { key: "accountNo", label: "Bank Account / Registration Number" },
+          { key: "issueSummary", label: "Installment / Record Issue Summary" }
         ],
-        spokenPrompt: "Kripya apna poora naam, gaon, zila, account number aur samasya boliye."
+        spokenPrompt: "Kripya apna poora naam, gaon, zila, account number aur kist ki samasya boliye."
       },
       bank_kyc: {
-        title: "Bank Customer KYC & Details Update Form",
+        title: "Bank Account KYC / Address & Details Update Form",
         fields: [
-          { key: "fullName", label: "Account Holder Name" },
+          { key: "fullName", label: "Account Holder Full Name" },
           { key: "village", label: "Current Locality / Village" },
           { key: "district", label: "City / District" },
-          { key: "accountNo", label: "Account Number" },
-          { key: "issueSummary", label: "Update Requested" }
+          { key: "accountNo", label: "Bank Account Number" },
+          { key: "issueSummary", label: "KYC / Address Update Requested" }
         ],
-        spokenPrompt: "Apna naam, pata, account number aur kya badlav chahiye, voice se batayein."
+        spokenPrompt: "Apna naam, naya pata, account number aur kya KYC badlav chahiye, voice se batayein."
       },
       consumer: {
-        title: "Consumer Service Grievance Form",
+        title: "Consumer Service / Utility Grievance Form",
         fields: [
-          { key: "fullName", label: "Complainant Name" },
-          { key: "village", label: "Locality / Area" },
+          { key: "fullName", label: "Complainant Full Name" },
+          { key: "village", label: "Locality / Ward" },
           { key: "district", label: "City / District" },
-          { key: "accountNo", label: "Order / Consumer / Reference ID" },
-          { key: "issueSummary", label: "Complaint Details" }
+          { key: "accountNo", label: "Consumer / Order / Bill ID" },
+          { key: "issueSummary", label: "Service Complaint Details" }
         ],
-        spokenPrompt: "Apna naam, shehar, reference number aur shikayat ki vajah boliye."
+        spokenPrompt: "Apna naam, area, consumer ya order number aur shikayat ki vajah boliye."
+      },
+      ration_pds: {
+        title: "Ration Card / PDS Household & Address Update Form",
+        fields: [
+          { key: "fullName", label: "Head of Household Name" },
+          { key: "village", label: "Ward / Panchayat / Village" },
+          { key: "district", label: "District" },
+          { key: "accountNo", label: "Ration Card / Family ID Number" },
+          { key: "issueSummary", label: "Member / Address / Ration Issue Details" }
+        ],
+        spokenPrompt: "Apna naam, panchayat ya ward, zila, ration card number aur badlav ki jankari boliye."
+      },
+      ayushman: {
+        title: "Ayushman Bharat / Health Card Assistance Request Form",
+        fields: [
+          { key: "fullName", label: "Beneficiary Full Name" },
+          { key: "village", label: "Locality / Village" },
+          { key: "district", label: "District" },
+          { key: "accountNo", label: "ABHA / PM-JAY / Family ID" },
+          { key: "issueSummary", label: "Health Card / Hospital Assistance Request" }
+        ],
+        spokenPrompt: "Labharthi ka naam, pata, zila, health card ya family ID aur sahayata ka karan boliye."
+      },
+      municipal: {
+        title: "Municipal Civic Issue / Streetlight & Water Complaint Form",
+        fields: [
+          { key: "fullName", label: "Citizen Full Name" },
+          { key: "village", label: "Street / Ward / Locality" },
+          { key: "district", label: "Municipality / City" },
+          { key: "accountNo", label: "Ward / Holding / Reference Number" },
+          { key: "issueSummary", label: "Civic Issue Description (Water, Light, Sanitation)" }
+        ],
+        spokenPrompt: "Apna naam, gali ya ward, shehar, ward number aur pani, bijli ya safai ki shikayat boliye."
       }
+    };
+
+    const SAMPLES = {
+      pm_kisan: "Mera naam Ramesh Mondal hai, gaon Barasat, zila Kolkata, account number 30941285, pichle do mahine se meri PM Kisan kist nahi aayi hai.",
+      bank_kyc: "My name is Priya Sen, area Salt Lake, city Kolkata, account number 88210459, need to update my current residential address for KYC.",
+      consumer: "Mera naam Sourav Das hai, area Behala, city Kolkata, consumer id 7741209, bijli bill mein galat reading aayi hai.",
+      ration_pds: "Mera naam Anita Roy hai, gaon Sonarpur, zila South24Parganas, ration card number 45120987, naye ghar ka pata update karna hai.",
+      ayushman: "My name is Subhash Ghosh, area Durgapur, district PaschimBardhaman, card id 91827364, need health card name correction.",
+      municipal: "Mera naam Deepa Chatterjee hai, area Howrah, city Howrah, ward number 14, hamari gali ki streetlight aur pani supply band hai.",
+      noisy: "Mera naam Rakesh... background noise ki wajah se baki clear nahi aaya, id 55210."
     };
 
     let formValues = {};
@@ -225,10 +287,10 @@
 
     function escapeHtml(str) {
       return String(str)
-        .replace(/&/g, "&")
-        .replace(/"/g, """)
-        .replace(/</g, "<")
-        .replace(/>/g, ">");
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
     }
 
     function speakText(text) {
@@ -312,13 +374,13 @@
         /(?:mera naam|my name is|naam)\s+([a-zA-Z\u0900-\u097F]+(?:\s+[a-zA-Z\u0900-\u097F]+)?)/i
       ]);
       const village = extractMatch(raw, [
-        /(?:gaon|village|area)\s+([a-zA-Z\u0900-\u097F]+)/i
+        /(?:gaon|village|area|ward)\s+([a-zA-Z0-9\u0900-\u097F]+(?:\s+[a-zA-Z\u0900-\u097F]+)?)/i
       ]);
       const district = extractMatch(raw, [
-        /(?:zila|district|city|shehar)\s+([a-zA-Z\u0900-\u097F]+)/i
+        /(?:zila|district|city|shehar)\s+([a-zA-Z0-9\u0900-\u097F]+)/i
       ]);
       const accountNo = extractMatch(raw, [
-        /(?:account(?:\s+number)?|number|id)\s*(?:is|hai|:)?\s*([0-9]{4,18})/i
+        /(?:account(?:\s+number)?|ration card(?:\s+number)?|consumer(?:\s+id)?|card(?:\s+id)?|ward(?:\s+number)?|number|id)\s*(?:is|hai|:)?\s*([0-9]{2,18})/i
       ]);
 
       if (name) formValues.fullName = name;
@@ -346,19 +408,13 @@
     }
 
     function loadSample(mode) {
-      if (mode === "pm") {
-        document.getElementById("formType").value = "pm_kisan";
-        document.getElementById("spokenText").value =
-          "Mera naam Suresh Yadav hai, gaon Rampur, zila Varanasi, account number 30941285, pichle do mahine se meri kist nahi aayi hai.";
-      } else if (mode === "kyc") {
-        document.getElementById("formType").value = "bank_kyc";
-        document.getElementById("spokenText").value =
-          "My name is Priya Nair, area Indiranagar, city Bengaluru, account number 88210459, need to update current address.";
+      formValues = {};
+      if (mode !== "noisy") {
+        document.getElementById("formType").value = mode;
       } else {
         document.getElementById("formType").value = "consumer";
-        document.getElementById("spokenText").value =
-          "Mera naam Ramesh... shor ki wajah se clear nahi aaya, order id 77412.";
       }
+      document.getElementById("spokenText").value = SAMPLES[mode];
       renderFormFields();
       processSpeech();
     }
