@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Awaaz Civic — Voice Form Assistant</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .container {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 820px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .panel h2 { margin-top: 0; font-size: 1.1rem; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
+    select, textarea, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.primary:hover { background: var(--accent-dark); }
+    button.recording {
+      background: #b91c1c;
+      color: #fff;
+      border-color: #b91c1c;
+    }
+    .status-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .status-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .status-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .field-grid { display: grid; gap: 12px; margin-top: 10px; }
+    .field-row label { font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .presets button { font-size: 0.82rem; padding: 6px 10px; }
+    @media print {
+      header, .left-panel, .no-print { display: none !important; }
+      .container { display: block; margin: 0; padding: 0; }
+      .panel { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Awaaz Civic</h1>
+      <p>Voice-first form assistant for Indian schemes, banking & grievances</p>
+    </div>
+    <div class="no-print">
+      <button type="button" onclick="window.print()">Download / Print PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel left-panel">
+      <h2>1. Speak or Dictate (Hinglish / Hindi / English)</h2>
+
+      <label for="formType">Select Form Type</label>
+      <select id="formType" onchange="renderFormFields()">
+        <option value="pm_kisan">PM-KISAN Installment Status & Grievance</option>
+        <option value="bank_kyc">Bank Account KYC / Name & Address Update</option>
+        <option value="consumer">Consumer Grievance / Service Complaint</option>
+      </select>
+
+      <div class="btn-row">
+        <button id="micBtn" type="button" class="primary" onclick="toggleMic()">Start Voice Input</button>
+        <button type="button" onclick="speakPrompt()">Speak Guidance Aloud</button>
+        <button type="button" onclick="clearAll()">Reset</button>
+      </div>
+
+      <div class="presets">
+        <button type="button" onclick="loadSample('pm')">Sample: PM-KISAN</button>
+        <button type="button" onclick="loadSample('kyc')">Sample: Bank KYC</button>
+        <button type="button" onclick="loadSample('noisy')">Sample: Partial / Unclear</button>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <label for="spokenText">Spoken Transcript (or paste via Wispr Flow)</label>
+        <textarea id="spokenText" placeholder="Bol kar batayein... e.g. Mera naam Suresh Yadav hai, gaon Rampur, zila Varanasi, account number 30941285, pichle do mahine se kist nahi aayi."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="primary" onclick="processSpeech()">Fill Form From Voice</button>
+      </div>
+
+      <div id="feedbackBox" class="status-box status-ok">
+        Ready. Tap "Start Voice Input", dictate with Wispr Flow, or click a sample to test.
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Live English Form Preview</h2>
+      <p id="formSubtitle" style="color: var(--muted); font-size: 0.88rem; margin-top: -6px;"></p>
+      <div id="formFields" class="field-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const FORM_SCHEMAS = {
+      pm_kisan: {
+        title: "PM-KISAN Beneficiary & Installment Request",
+        fields: [
+          { key: "fullName", label: "Applicant Full Name" },
+          { key: "village", label: "Village / Town" },
+          { key: "district", label: "District" },
+          { key: "accountNo", label: "Bank Account / Reference Number" },
+          { key: "issueSummary", label: "Request / Issue Summary" }
+        ],
+        spokenPrompt: "Kripya apna poora naam, gaon, zila, account number aur samasya boliye."
+      },
+      bank_kyc: {
+        title: "Bank Customer KYC & Details Update Form",
+        fields: [
+          { key: "fullName", label: "Account Holder Name" },
+          { key: "village", label: "Current Locality / Village" },
+          { key: "district", label: "City / District" },
+          { key: "accountNo", label: "Account Number" },
+          { key: "issueSummary", label: "Update Requested" }
+        ],
+        spokenPrompt: "Apna naam, pata, account number aur kya badlav chahiye, voice se batayein."
+      },
+      consumer: {
+        title: "Consumer Service Grievance Form",
+        fields: [
+          { key: "fullName", label: "Complainant Name" },
+          { key: "village", label: "Locality / Area" },
+          { key: "district", label: "City / District" },
+          { key: "accountNo", label: "Order / Consumer / Reference ID" },
+          { key: "issueSummary", label: "Complaint Details" }
+        ],
+        spokenPrompt: "Apna naam, shehar, reference number aur shikayat ki vajah boliye."
+      }
+    };
+
+    let formValues = {};
+    let recognition = null;
+    let isListening = false;
+
+    function renderFormFields() {
+      const type = document.getElementById("formType").value;
+      const schema = FORM_SCHEMAS[type];
+      document.getElementById("formSubtitle").textContent = schema.title;
+      const container = document.getElementById("formFields");
+      container.innerHTML = "";
+      schema.fields.forEach((f) => {
+        const val = formValues[f.key] || "";
+        const div = document.createElement("div");
+        div.className = "field-row";
+        div.innerHTML = `
+          <label for="field_${f.key}">${f.label}</label>
+          <input id="field_${f.key}" type="text" value="${escapeHtml(val)}"
+            oninput="formValues['${f.key}'] = this.value" />
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&")
+        .replace(/"/g, """)
+        .replace(/</g, "<")
+        .replace(/>/g, ">");
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-IN";
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakPrompt() {
+      const type = document.getElementById("formType").value;
+      const msg = FORM_SCHEMAS[type].spokenPrompt;
+      setFeedback(msg, "ok");
+      speakText(msg);
+    }
+
+    function toggleMic() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById("micBtn");
+      if (!SpeechRecognition) {
+        setFeedback("Browser mic API not available here. Dictate using Wispr Flow or type into the box and click 'Fill Form From Voice'.", "warn");
+        return;
+      }
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SpeechRecognition();
+      recognition.lang = "hi-IN";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        btn.textContent = "Stop Listening";
+        btn.classList.add("recording");
+        setFeedback("Listening... speak naturally in Hinglish, Hindi, or English.", "ok");
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript + " ";
+        }
+        document.getElementById("spokenText").value = transcript.trim();
+      };
+
+      recognition.onerror = () => {
+        setFeedback("Could not clearly capture audio (possible noise or mic permission). Please retry or use Wispr Flow / text.", "warn");
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        btn.textContent = "Start Voice Input";
+        btn.classList.remove("recording");
+        if (document.getElementById("spokenText").value.trim()) {
+          processSpeech();
+        }
+      };
+
+      recognition.start();
+    }
+
+    function extractMatch(text, patterns) {
+      for (const re of patterns) {
+        const m = text.match(re);
+        if (m && m[1]) return m[1].trim();
+      }
+      return "";
+    }
+
+    function processSpeech() {
+      const raw = document.getElementById("spokenText").value.trim();
+      if (!raw) {
+        setFeedback("Please speak or enter a transcript first.", "warn");
+        return;
+      }
+
+      const name = extractMatch(raw, [
+        /(?:mera naam|my name is|naam)\s+([a-zA-Z\u0900-\u097F]+(?:\s+[a-zA-Z\u0900-\u097F]+)?)/i
+      ]);
+      const village = extractMatch(raw, [
+        /(?:gaon|village|area)\s+([a-zA-Z\u0900-\u097F]+)/i
+      ]);
+      const district = extractMatch(raw, [
+        /(?:zila|district|city|shehar)\s+([a-zA-Z\u0900-\u097F]+)/i
+      ]);
+      const accountNo = extractMatch(raw, [
+        /(?:account(?:\s+number)?|number|id)\s*(?:is|hai|:)?\s*([0-9]{4,18})/i
+      ]);
+
+      if (name) formValues.fullName = name;
+      if (village) formValues.village = village;
+      if (district) formValues.district = district;
+      if (accountNo) formValues.accountNo = accountNo;
+      formValues.issueSummary = raw;
+
+      renderFormFields();
+
+      const type = document.getElementById("formType").value;
+      const missing = FORM_SCHEMAS[type].fields
+        .filter((f) => !(formValues[f.key] || "").trim())
+        .map((f) => f.label);
+
+      if (missing.length > 0) {
+        const msg = `Filled available fields. Please clarify or speak missing items: ${missing.join(", ")}.`;
+        setFeedback(msg, "warn");
+        speakText(msg);
+      } else {
+        const msg = "All key fields populated. Please review your form on the right before downloading PDF.";
+        setFeedback(msg, "ok");
+        speakText(msg);
+      }
+    }
+
+    function loadSample(mode) {
+      if (mode === "pm") {
+        document.getElementById("formType").value = "pm_kisan";
+        document.getElementById("spokenText").value =
+          "Mera naam Suresh Yadav hai, gaon Rampur, zila Varanasi, account number 30941285, pichle do mahine se meri kist nahi aayi hai.";
+      } else if (mode === "kyc") {
+        document.getElementById("formType").value = "bank_kyc";
+        document.getElementById("spokenText").value =
+          "My name is Priya Nair, area Indiranagar, city Bengaluru, account number 88210459, need to update current address.";
+      } else {
+        document.getElementById("formType").value = "consumer";
+        document.getElementById("spokenText").value =
+          "Mera naam Ramesh... shor ki wajah se clear nahi aaya, order id 77412.";
+      }
+      renderFormFields();
+      processSpeech();
+    }
+
+    function clearAll() {
+      formValues = {};
+      document.getElementById("spokenText").value = "";
+      renderFormFields();
+      setFeedback("Cleared form and transcript.", "ok");
+    }
+
+    function setFeedback(text, kind) {
+      const box = document.getElementById("feedbackBox");
+      box.textContent = text;
+      box.className = "status-box " + (kind === "warn" ? "status-warn" : "status-ok");
+    }
+
+    renderFormFields();
+  </script>
+</body>
+</html>
